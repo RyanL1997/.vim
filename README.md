@@ -14,9 +14,9 @@ exec zsh
 ## What's Included
 
 - **zsh** with [zinit](https://github.com/zdharma-continuum/zinit) — syntax highlighting, autosuggestions, completions, omz git aliases
-- **Prompt** — hand-rolled single-line (`➜ dir git:(branch) ✗`), no external theme
+- **Prompt** — hand-rolled single-line (`➜ dir git:(branch) ✗`), no external theme; adds the hostname over SSH and the duration of commands that take 5s or more
 - **Version managers** — [nvm](https://github.com/nvm-sh/nvm) (lazy-loaded), [pyenv](https://github.com/pyenv/pyenv), [mise](https://github.com/jdx/mise)
-- **CLI tools** — fzf, ripgrep, jq, neovim, btop, htop, yazi, zellij, gh
+- **CLI tools** — fzf, ripgrep, jq, neovim, btop, htop, yazi, zellij, gh, zoxide, delta, fd, bat
 - **Terminal** — [Ghostty](https://ghostty.org/) config (Citruszest theme, solid block cursor)
 - **zellij** — config (`zellij/config.kdl`, symlinked on both platforms); on Linux it's installed from GitHub releases, so cloud dev boxes get it too
 - **tmux** — starter config for Linux cloud dev sessions (`.tmux.conf`, symlinked on Linux only)
@@ -71,4 +71,6 @@ pyenv install <version>         # e.g. pyenv install 3.12
 
 - SSH sessions force `TERM=xterm-256color` to prevent garbled input on remote hosts without Ghostty's terminfo. See [Ghostty terminfo docs](https://ghostty.org/docs/help/terminfo).
 - `autossh` takes the same arguments as `ssh` and reconnects when the connection drops, e.g. `autossh -N -L 5476:127.0.0.1:5476 clouddesk2`. `tunnel clouddesk2 5476` is a shortcut for the same thing. If it keeps failing to authenticate, refresh your credentials.
+- Everyday shortcuts: `z foo` jumps to a frequently used directory, `y` opens yazi and `cd`s to where you quit, `Ctrl-R` searches history, `Ctrl-T` finds files with a preview.
+- History is shared across open shells. Start a command with a space to keep it out of history.
 - nvm is lazy-loaded for faster shell startup — it initializes on first `node`/`npm` call, not at shell open.

@@ -15,6 +15,22 @@ elif [[ -f /home/linuxbrew/.linuxbrew/bin/brew ]]; then
 fi
 
 # -----------------------------------------------------------------------------
+# History — large, deduplicated, shared across open shells
+# -----------------------------------------------------------------------------
+HISTFILE=$HOME/.zsh_history
+HISTSIZE=120000              # above SAVEHIST so there's room to expire dups
+SAVEHIST=100000
+setopt share_history         # read/write the file live across shells
+setopt hist_ignore_all_dups  # keep only the newest copy of a command
+setopt hist_expire_dups_first
+setopt hist_reduce_blanks
+setopt hist_ignore_space     # a leading space keeps a command out of history
+
+# Emacs keys, explicitly: zsh switches to vi mode when it starts with an
+# inherited $EDITOR containing "vi" (nvim, below), e.g. in zellij panes.
+bindkey -e
+
+# -----------------------------------------------------------------------------
 # Zsh completion system (omz-style: Tab menu, arrow keys, cached daily)
 # -----------------------------------------------------------------------------
 autoload -Uz compinit
@@ -66,10 +82,29 @@ zstyle ':vcs_info:git*+set-message:*' hooks git-untracked
 
 zstyle ':vcs_info:git:*' formats       ' %F{12}git:(%F{9}%b%F{12})%F{11}%u%c%f'
 zstyle ':vcs_info:git:*' actionformats ' %F{12}git:(%F{9}%b|%a%F{12})%f'
-precmd() { vcs_info }
+
+# Show how long a command took, if 5s or more
+_cmd_start= _cmd_took=
+preexec() { _cmd_start=$SECONDS }
+precmd() {
+  _cmd_took=
+  if [[ -n $_cmd_start ]]; then
+    local -i s=$(( SECONDS - _cmd_start ))
+    if   (( s >= 3600 )); then _cmd_took=" $(( s / 3600 ))h$(( s % 3600 / 60 ))m"
+    elif (( s >= 60 ));   then _cmd_took=" $(( s / 60 ))m$(( s % 60 ))s"
+    elif (( s >= 5 ));    then _cmd_took=" ${s}s"
+    fi
+  fi
+  _cmd_start=
+  vcs_info
+}
 setopt prompt_subst
 
-PROMPT='%B%(?.%F{10}➜%f.%F{9}➜%f) %F{14}%c%f${vcs_info_msg_0_}%b '
+# Show the hostname only over SSH, so remote prompts don't look like local ones
+_prompt_host=
+[[ -n $SSH_CONNECTION ]] && _prompt_host='%F{13}%m%f '
+
+PROMPT='%B%(?.%F{10}➜%f.%F{9}➜%f) '$_prompt_host'%F{14}%c%f${vcs_info_msg_0_}%F{11}${_cmd_took}%f%b '
 
 # Plugins
 zinit light zdharma-continuum/fast-syntax-highlighting
@@ -85,6 +120,14 @@ zinit snippet OMZP::git
 export PATH="$HOME/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$PATH:$HOME/.toolbox/bin"
+
+# Default editor (git commit, crontab -e, ...)
+if command -v nvim >/dev/null; then
+  export EDITOR=nvim
+elif command -v vim >/dev/null; then
+  export EDITOR=vim
+fi
+[[ -n $EDITOR ]] && export VISUAL=$EDITOR
 
 # VS Code CLI (`code`) — the macOS app bundle ships it but doesn't add it to PATH
 if [[ "$OSTYPE" == darwin* ]]; then
@@ -217,7 +260,45 @@ tunnel() {
 # -----------------------------------------------------------------------------
 # fzf
 # -----------------------------------------------------------------------------
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+if [[ -f ~/.fzf.zsh ]]; then
+  source ~/.fzf.zsh
+elif command -v fzf >/dev/null; then
+  # Package-manager installs don't create ~/.fzf.zsh. `fzf --zsh` needs 0.48+;
+  # older Debian/Ubuntu packages ship the scripts as docs instead.
+  if fzf --zsh &>/dev/null; then
+    source <(fzf --zsh)
+  else
+    for f in /usr/share/doc/fzf/examples/{key-bindings,completion}.zsh; do
+      [[ -f $f ]] && source $f
+    done
+    unset f
+  fi
+fi
+
+# fd: include dotfiles, respect .gitignore. bat: preview for Ctrl-T.
+if command -v fd >/dev/null; then
+  export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+  export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+  export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+fi
+command -v bat >/dev/null && \
+  export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {}'"
+
+# delta as git's pager. Set here rather than in git config, so machines
+# without delta keep the default pager. n/N jump between files.
+command -v delta >/dev/null && export GIT_PAGER='delta --dark --navigate'
+
+# yazi: `y` opens it and cds to wherever you quit (Q quits without cd)
+if command -v yazi >/dev/null; then
+  y() {
+    local tmp cwd
+    tmp=$(mktemp -t yazi-cwd.XXXXXX) || return
+    command yazi "$@" --cwd-file="$tmp"
+    cwd=$(<"$tmp")
+    [[ -n $cwd && $cwd != "$PWD" ]] && builtin cd -- "$cwd"
+    command rm -f -- "$tmp"
+  }
+fi
 
 # -----------------------------------------------------------------------------
 # Kiro integration — uncomment if using Kiro on this machine.
@@ -235,3 +316,7 @@ export PATH=$HOME/.toolbox/bin:$PATH
 
 # Added by AIM CLI
 export PATH="$HOME/.aim/mcp-servers:$PATH"
+
+# zoxide: `z foo` jumps to a frequently used dir. Keep last — it hooks chpwd
+# and must see the final PATH.
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"

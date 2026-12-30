@@ -17,4 +17,9 @@ neovim
 # btop: modern distros (Ubuntu 22.04+, EPEL); install.sh falls back to the
 # GitHub release elsewhere (e.g. AL2).
 btop
-# zellij isn't in the default repos — install.sh always uses the GitHub release.
+# Same deal: in newer Ubuntu/Debian repos, GitHub release elsewhere (e.g. AL2).
+bat
+fd-find
+git-delta
+zoxide
+# zellij and yazi aren't in the default repos — install.sh always uses the GitHub release.

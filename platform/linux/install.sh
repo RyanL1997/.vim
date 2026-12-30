@@ -139,4 +139,57 @@ if ! command -v zellij &>/dev/null; then
   rm -rf "$TMPDIR_ZJ"
 fi
 
+# --- zoxide, delta, fd, bat, yazi --------------------------------------------
+# Debian/Ubuntu rename two binaries to avoid clashes; .zshrc expects fd and bat.
+for pair in fdfind:fd batcat:bat; do
+  if ! command -v "${pair#*:}" &>/dev/null && command -v "${pair%%:*}" &>/dev/null; then
+    sudo ln -s "$(command -v "${pair%%:*}")" "/usr/local/bin/${pair#*:}" \
+      && echo "    [ok] linked ${pair#*:} -> ${pair%%:*}"
+  fi
+done
+
+# install_release <binary> <github repo> <asset name; VERSION is filled in>
+# Finds the latest version from the releases/latest redirect, not the GitHub
+# API, whose anonymous rate limit is often used up on shared cloud networks.
+# Skips if already installed. Test-runs the binary first, so one that doesn't
+# work here (e.g. needs a newer glibc) is never put on PATH.
+install_release() {
+  local bin="$1" repo="$2" asset="$3" tag url tmp exe
+  command -v "$bin" &>/dev/null && return 0
+  echo "==> Installing $bin ($ARCH_RAW) from GitHub release..."
+  tag=$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/$repo/releases/latest")
+  tag="${tag##*/}"
+  if [[ ! "$tag" =~ ^v?[0-9] ]]; then
+    echo "    [warn] could not find the latest $bin version — skipping"
+    return 0
+  fi
+  url="https://github.com/$repo/releases/download/$tag/${asset//VERSION/${tag#v}}"
+  tmp="$(mktemp -d)"
+  if curl -fsSL -o "$tmp/archive" "$url"; then
+    mkdir "$tmp/out"
+    case "$url" in
+      *.zip) unzip -q "$tmp/archive" -d "$tmp/out" ;;
+      *)     tar xzf "$tmp/archive" -C "$tmp/out" ;;
+    esac
+    exe="$(find "$tmp/out" -type f -name "$bin" | head -n 1)"
+    if [[ -n "$exe" ]] && chmod +x "$exe" && "$exe" --version &>/dev/null; then
+      sudo cp "$exe" /usr/local/bin/ && echo "    [ok] $bin installed"
+    else
+      echo "    [warn] $bin doesn't run on this system — skipping"
+    fi
+  else
+    echo "    [warn] $bin release download failed — skipping"
+  fi
+  rm -rf "$tmp"
+}
+
+# BTOP_ARCH is the static musl triple; delta only ships glibc on arm64.
+DELTA_ARCH="$BTOP_ARCH"
+[[ "$DELTA_ARCH" == aarch64-* ]] && DELTA_ARCH="aarch64-unknown-linux-gnu"
+install_release zoxide ajeetdsouza/zoxide "zoxide-VERSION-${BTOP_ARCH}.tar.gz"
+install_release delta  dandavison/delta   "delta-VERSION-${DELTA_ARCH}.tar.gz"
+install_release fd     sharkdp/fd         "fd-vVERSION-${BTOP_ARCH}.tar.gz"
+install_release bat    sharkdp/bat        "bat-vVERSION-${BTOP_ARCH}.tar.gz"
+install_release yazi   sxyazi/yazi        "yazi-${BTOP_ARCH}.zip"
+
 echo "==> Linux setup complete"
