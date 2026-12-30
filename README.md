@@ -72,5 +72,6 @@ pyenv install <version>         # e.g. pyenv install 3.12
 - SSH sessions force `TERM=xterm-256color` to prevent garbled input on remote hosts without Ghostty's terminfo. See [Ghostty terminfo docs](https://ghostty.org/docs/help/terminfo).
 - `autossh` takes the same arguments as `ssh` and reconnects when the connection drops, e.g. `autossh -N -L 5476:127.0.0.1:5476 clouddesk2`. `tunnel clouddesk2 5476` is a shortcut for the same thing. If it keeps failing to authenticate, refresh your credentials.
 - Everyday shortcuts: `z foo` jumps to a frequently used directory, `y` opens yazi and `cd`s to where you quit, `Ctrl-R` searches history, `Ctrl-T` finds files with a preview.
+- Over SSH the prompt shows the hostname. To show a name of your own, put `PROMPT_HOST=clouddesk2` in `~/.zshrc.local` on that machine. That file is for per-machine settings and isn't tracked.
 - History is shared across open shells. Start a command with a space to keep it out of history.
 - nvm is lazy-loaded for faster shell startup — it initializes on first `node`/`npm` call, not at shell open.

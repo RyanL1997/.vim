@@ -100,9 +100,10 @@ precmd() {
 }
 setopt prompt_subst
 
-# Show the hostname only over SSH, so remote prompts don't look like local ones
+# Show the hostname only over SSH, so remote prompts don't look like local ones.
+# For a shorter name, set PROMPT_HOST=clouddesk2 in that machine's ~/.zshrc.local
 _prompt_host=
-[[ -n $SSH_CONNECTION ]] && _prompt_host='%F{13}%m%f '
+[[ -n $SSH_CONNECTION ]] && _prompt_host='%F{13}${PROMPT_HOST:-%m}%f '
 
 PROMPT='%B%(?.%F{10}➜%f.%F{9}➜%f) '$_prompt_host'%F{14}%c%f${vcs_info_msg_0_}%F{11}${_cmd_took}%f%b '
 
@@ -316,6 +317,9 @@ export PATH=$HOME/.toolbox/bin:$PATH
 
 # Added by AIM CLI
 export PATH="$HOME/.aim/mcp-servers:$PATH"
+
+# Per-machine settings, not tracked in this repo
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
 # zoxide: `z foo` jumps to a frequently used dir. Keep last — it hooks chpwd
 # and must see the final PATH.
