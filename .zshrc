@@ -285,6 +285,18 @@ fi
 command -v bat >/dev/null && \
   export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:300 {}'"
 
+# less: use a separate screen that vanishes on quit, like omz did. (With LESS
+# unset, git uses FRX, and X leaves the output in the terminal.) F prints
+# output that fits on one screen directly, but before less 530 it could make
+# short output vanish, so leave it out there (e.g. AL2).
+if command -v less >/dev/null; then
+  export LESS=-R
+  [[ "$(less --version 2>/dev/null)" =~ '^less ([0-9]+)' ]] && (( match[1] >= 530 )) && LESS=-FR
+fi
+# `keep git diff` leaves the output in the terminal, just this once. The
+# trailing space lets aliases follow it, e.g. `keep gd`.
+alias keep='LESS=-FRX '
+
 # delta as git's pager. Set here rather than in git config, so machines
 # without delta keep the default pager. n/N jump between files.
 command -v delta >/dev/null && export GIT_PAGER='delta --dark --navigate'
