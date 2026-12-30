@@ -52,7 +52,6 @@ autoload -Uz compinit
 }
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 zstyle ':completion:*' group-name ''
 zstyle ':completion:*:descriptions' format '%F{yellow}%d%f'
 zstyle ':completion:*:messages'     format '%F{purple}%d%f'
@@ -227,12 +226,16 @@ if [[ "$OSTYPE" == darwin* ]]; then
   alias ll='ls -lG'
   alias la='ls -laG'
   export LSCOLORS=ExFxBxDxCxegedabagacad
+  # The same colors in GNU format, for the completion menu, fd, etc.
+  export LS_COLORS='di=1;34:ln=1;35:so=1;31:pi=1;33:ex=1;32:bd=34;46:cd=34;43:su=30;41:sg=30;46:tw=30;42:ow=30;43'
 else
   alias ls='ls --color=auto'
   alias ll='ls -l --color=auto'
   alias la='ls -la --color=auto'
   command -v dircolors >/dev/null && eval "$(dircolors -b)"
 fi
+# Color the Tab completion menu like ls. Must come after LS_COLORS is set.
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 alias grep='grep --color=auto'
 
 # Force a universally-supported TERM for SSH sessions (avoids garbled input
