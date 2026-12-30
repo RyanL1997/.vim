@@ -211,3 +211,8 @@ ssh() { TERM=xterm-256color command ssh "$@" }
 # else
 #   [[ -f "${HOME}/.config/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/.config/kiro-cli/shell/zshrc.post.zsh"
 # fi
+
+export PATH=$HOME/.toolbox/bin:$PATH
+
+# Added by AIM CLI
+export PATH="$HOME/.aim/mcp-servers:$PATH"
