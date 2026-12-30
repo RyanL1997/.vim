@@ -5,6 +5,9 @@
 #   [[ -f "${HOME}/.config/kiro-cli/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/.config/kiro-cli/shell/zshrc.pre.zsh"
 # fi
 
+# Drop duplicate PATH/fpath entries, e.g. when a nested shell re-runs this file
+typeset -U path PATH fpath
+
 # -----------------------------------------------------------------------------
 # Homebrew
 # -----------------------------------------------------------------------------
@@ -30,11 +33,31 @@ setopt hist_ignore_space     # a leading space keeps a command out of history
 # inherited $EDITOR containing "vi" (nvim, below), e.g. in zellij panes.
 bindkey -e
 
+# Up/Down search history for commands starting with what's already typed
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search   '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+
+# cd remembers visited directories: `cd -<Tab>` lists them, `cd -2` goes back two
+DIRSTACKSIZE=20
+setopt auto_pushd pushd_ignore_dups pushd_silent pushd_minus
+
+# -----------------------------------------------------------------------------
+# Zinit
+# -----------------------------------------------------------------------------
+source ~/.local/share/zinit/zinit.git/zinit.zsh
+
+# Must load before compinit, which only registers completions already in fpath
+zinit light zsh-users/zsh-completions
+
 # -----------------------------------------------------------------------------
 # Zsh completion system (omz-style: Tab menu, arrow keys, cached daily)
 # -----------------------------------------------------------------------------
 autoload -Uz compinit
-# Rebuild the dump only when it's >24h old; otherwise load it with -C (skips
+# Rebuild the dump only when it's >24h old, or this file or a completion dir
+# is newer (config change, new tool); otherwise load it with -C (skips
 # the slow security audit). The (#q...) glob qualifier needs extended_glob —
 # without it the test is a literal, always-non-empty string and every shell
 # paid for a full rebuild. Scoped to this block so `git reset HEAD^` etc.
@@ -44,7 +67,10 @@ autoload -Uz compinit
 () {
   setopt local_options extended_glob
   local dump=${ZDOTDIR:-$HOME}/.zcompdump   # compinit's own default path
-  if [[ -n $dump(#qN.mh+24) ]]; then
+  local f stale=
+  [[ -n $dump(#qN.mh+24) ]] && stale=1
+  for f in ~/.zshrc $fpath; do [[ $f -nt $dump ]] && stale=1 && break; done
+  if [[ -n $stale ]]; then
     compinit -d $dump && touch $dump
   else
     compinit -C -d $dump
@@ -58,29 +84,60 @@ zstyle ':completion:*:messages'     format '%F{purple}%d%f'
 zstyle ':completion:*:warnings'     format '%F{red}no matches for: %d%f'
 
 # -----------------------------------------------------------------------------
-# Zinit
-# -----------------------------------------------------------------------------
-source ~/.local/share/zinit/zinit.git/zinit.zsh
-
-# -----------------------------------------------------------------------------
 # Prompt: hand-rolled (robbyrussell-inspired, pure zsh, no external deps)
 # Docs: https://zsh.sourceforge.io/Doc/Release/Prompt-Expansion.html
 # -----------------------------------------------------------------------------
-autoload -Uz vcs_info
-zstyle ':vcs_info:git:*' check-for-changes true
-zstyle ':vcs_info:git:*' unstagedstr '✗'
-zstyle ':vcs_info:git:*' stagedstr  '+'
-
-zstyle ':vcs_info:git*+set-message:*' hooks git-untracked
-+vi-git-untracked() {
-  if [[ $(git rev-parse --is-inside-work-tree 2>/dev/null) == 'true' ]] && \
-     git status --porcelain 2>/dev/null | grep -q '^??'; then
-    hook_com[unstaged]+='?'
+# Sets _prompt_git to " git:(branch)" plus ✗ unstaged, ? untracked, + staged.
+# One `git status` call; vcs_info made 9+ per prompt (~200ms on macOS).
+_prompt_git=
+_update_prompt_git() {
+  _prompt_git=
+  # Find .git without running git, so non-repo directories cost nothing
+  local dir=$PWD gitdir
+  while [[ ! -e $dir/.git ]]; do
+    [[ -z $dir || $dir == / ]] && return
+    dir=${dir:h}
+  done
+  gitdir=$dir/.git
+  if [[ -f $gitdir ]]; then   # worktree or submodule: "gitdir: <path>"
+    gitdir=${"$(<$gitdir)"#gitdir: }
+    [[ $gitdir == /* ]] || gitdir=$dir/$gitdir
   fi
-}
 
-zstyle ':vcs_info:git:*' formats       ' %F{12}git:(%F{9}%b%F{12})%F{11}%u%c%f'
-zstyle ':vcs_info:git:*' actionformats ' %F{12}git:(%F{9}%b|%a%F{12})%f'
+  local out nl=$'\n' branch action marks
+  out=$nl$(git --no-optional-locks status --porcelain=v2 --branch --ignore-submodules=dirty 2>/dev/null)$nl
+  [[ $out == *"$nl# branch.head "* ]] || return
+  branch=${${out#*"$nl# branch.head "}%%$nl*}
+  if [[ $branch == '(detached)' ]]; then
+    branch=${${out#*"$nl# branch.oid "}%%$nl*}
+    branch=${branch[1,7]}...
+  fi
+
+  if   [[ -d $gitdir/rebase-merge ]];     then action=rebase-i
+  elif [[ -d $gitdir/rebase-apply ]];     then action=rebase
+  elif [[ -f $gitdir/MERGE_HEAD ]];       then action=merge
+  elif [[ -f $gitdir/CHERRY_PICK_HEAD ]]; then action=cherry
+  elif [[ -f $gitdir/REVERT_HEAD ]];      then action=revert
+  elif [[ -f $gitdir/BISECT_LOG ]];       then action=bisect
+  fi
+  if [[ $action == rebase* ]]; then        # HEAD is detached; show the real branch
+    local f
+    for f in $gitdir/rebase-{merge,apply}/head-name; do
+      [[ -f $f ]] && branch=${"$(<$f)"#refs/heads/}
+    done
+  fi
+
+  # Entries look like "1 XY ...": X is staged, Y is unstaged, "." is unchanged.
+  # Mid-merge/rebase the action name is shown instead of marks.
+  if [[ -z $action ]]; then
+    [[ $out == *$nl[12]' '?[^.]' '* ]] && marks+='✗'
+    [[ $out == *$nl'? '* ]] && marks+='?'
+    [[ $out == *$nl[12]' '[^.]?' '* ]] && marks+='+'
+  fi
+
+  branch=${branch//\%/%%}                 # a literal % in a branch name
+  _prompt_git=" %F{12}git:(%F{9}$branch${action:+|$action}%F{12})%F{11}$marks%f"
+}
 
 # Show how long a command took, if 5s or more
 _cmd_start= _cmd_took=
@@ -95,7 +152,7 @@ precmd() {
     fi
   fi
   _cmd_start=
-  vcs_info
+  _update_prompt_git
 }
 setopt prompt_subst
 
@@ -104,12 +161,11 @@ setopt prompt_subst
 _prompt_host=
 [[ -n $SSH_CONNECTION ]] && _prompt_host='%F{13}${PROMPT_HOST:-%m}%f '
 
-PROMPT='%B%(?.%F{10}➜%f.%F{9}➜%f) '$_prompt_host'%F{14}%c%f${vcs_info_msg_0_}%F{11}${_cmd_took}%f%b '
+PROMPT='%B%(?.%F{10}➜%f.%F{9}➜%f) '$_prompt_host'%F{14}%c%f${_prompt_git}%F{11}${_cmd_took}%f%b '
 
 # Plugins
 zinit light zdharma-continuum/fast-syntax-highlighting
 zinit light zsh-users/zsh-autosuggestions
-zinit light zsh-users/zsh-completions
 
 # omz git aliases (lightweight cherry-pick)
 zinit snippet OMZP::git
@@ -260,6 +316,12 @@ tunnel() {
   fi
   autossh -N -o BatchMode=yes -L "127.0.0.1:$2:127.0.0.1:${3:-$2}" "$1"
 }
+
+compdef autossh=ssh
+_tunnel() {
+  if (( CURRENT == 2 )); then _ssh_hosts; else _message 'port'; fi
+}
+compdef _tunnel tunnel
 
 # -----------------------------------------------------------------------------
 # fzf
