@@ -8,6 +8,8 @@ jq
 htop
 tmux
 unzip
+# autossh: EPEL on yum distros; skipped if the repo lacks it
+autossh
 # Available on most modern distros; fallbacks exist in install.sh for AL2
 fzf
 ripgrep

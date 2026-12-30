@@ -70,4 +70,5 @@ pyenv install <version>         # e.g. pyenv install 3.12
 ## Notes
 
 - SSH sessions force `TERM=xterm-256color` to prevent garbled input on remote hosts without Ghostty's terminfo. See [Ghostty terminfo docs](https://ghostty.org/docs/help/terminfo).
+- `autossh` takes the same arguments as `ssh` and reconnects when the connection drops, e.g. `autossh -N -L 5476:127.0.0.1:5476 clouddesk2`. `tunnel clouddesk2 5476` is a shortcut for the same thing. If it keeps failing to authenticate, refresh your credentials.
 - nvm is lazy-loaded for faster shell startup — it initializes on first `node`/`npm` call, not at shell open.

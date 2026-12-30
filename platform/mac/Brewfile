@@ -1,4 +1,5 @@
 # Core CLI tools
+brew "autossh"
 brew "btop"
 brew "fzf"
 brew "gh"

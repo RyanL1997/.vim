@@ -195,6 +195,25 @@ alias grep='grep --color=auto'
 # when the remote host doesn't have ghostty/iterm2 terminfo installed)
 ssh() { TERM=xterm-256color command ssh "$@" }
 
+# autossh: same syntax as ssh, but reconnects when the connection drops.
+#   autossh -N -L 5476:127.0.0.1:5476 clouddesk2
+# PORT=0 disables autossh's own monitor port; ssh keepalives detect dead links
+# (~45s). GATETIME=0 keeps retrying even if the first connection fails.
+autossh() {
+  TERM=xterm-256color AUTOSSH_PORT=0 AUTOSSH_GATETIME=0 command autossh \
+    -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+    -o ExitOnForwardFailure=yes "$@"
+}
+
+# Shortcut for a loopback-only forward: tunnel <host> <port> [remote_port]
+tunnel() {
+  if (( $# < 2 || $# > 3 )); then
+    echo "usage: tunnel <host> <port> [remote_port]" >&2
+    return 1
+  fi
+  autossh -N -o BatchMode=yes -L "127.0.0.1:$2:127.0.0.1:${3:-$2}" "$1"
+}
+
 # -----------------------------------------------------------------------------
 # fzf
 # -----------------------------------------------------------------------------
