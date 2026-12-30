@@ -66,27 +66,6 @@ if ! command -v fzf &>/dev/null; then
   ~/.fzf/install --key-bindings --completion --no-update-rc --no-bash --no-fish
 fi
 
-# --- ripgrep fallback --------------------------------------------------------
-if ! command -v rg &>/dev/null; then
-  echo "==> Installing ripgrep ($ARCH_RAW) from GitHub release..."
-  RG_VERSION=$(curl -s https://api.github.com/repos/BurntSushi/ripgrep/releases/latest | grep tag_name | cut -d '"' -f 4)
-  if [[ -z "$RG_VERSION" ]]; then
-    echo "    [warn] could not fetch ripgrep version — skipping"
-  else
-    TARBALL="ripgrep-${RG_VERSION}-${RG_ARCH}.tar.gz"
-    TMPDIR_RG="$(mktemp -d)"
-    pushd "$TMPDIR_RG" >/dev/null
-    if curl -fLO "https://github.com/BurntSushi/ripgrep/releases/download/${RG_VERSION}/${TARBALL}"; then
-      tar xzf "$TARBALL"
-      sudo cp "ripgrep-${RG_VERSION}-${RG_ARCH}/rg" /usr/local/bin/ && echo "    [ok] rg installed"
-    else
-      echo "    [warn] ripgrep release download failed — skipping"
-    fi
-    popd >/dev/null
-    rm -rf "$TMPDIR_RG"
-  fi
-fi
-
 # --- neovim fallback ---------------------------------------------------------
 if ! command -v nvim &>/dev/null; then
   echo "==> Installing neovim ($ARCH_RAW) from GitHub release..."
@@ -139,7 +118,7 @@ if ! command -v zellij &>/dev/null; then
   rm -rf "$TMPDIR_ZJ"
 fi
 
-# --- zoxide, delta, fd, bat, yazi --------------------------------------------
+# --- ripgrep, zoxide, delta, fd, bat, yazi -----------------------------------
 # Debian/Ubuntu rename two binaries to avoid clashes; .zshrc expects fd and bat.
 for pair in fdfind:fd batcat:bat; do
   if ! command -v "${pair#*:}" &>/dev/null && command -v "${pair%%:*}" &>/dev/null; then
@@ -186,6 +165,7 @@ install_release() {
 # BTOP_ARCH is the static musl triple; delta only ships glibc on arm64.
 DELTA_ARCH="$BTOP_ARCH"
 [[ "$DELTA_ARCH" == aarch64-* ]] && DELTA_ARCH="aarch64-unknown-linux-gnu"
+install_release rg     BurntSushi/ripgrep "ripgrep-VERSION-${RG_ARCH}.tar.gz"
 install_release zoxide ajeetdsouza/zoxide "zoxide-VERSION-${BTOP_ARCH}.tar.gz"
 install_release delta  dandavison/delta   "delta-VERSION-${DELTA_ARCH}.tar.gz"
 install_release fd     sharkdp/fd         "fd-vVERSION-${BTOP_ARCH}.tar.gz"
