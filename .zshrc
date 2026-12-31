@@ -129,10 +129,11 @@ _update_prompt_git() {
 
   # Entries look like "1 XY ...": X is staged, Y is unstaged, "." is unchanged.
   # Mid-merge/rebase the action name is shown instead of marks.
+  # (${nl}[12], not $nl[12]: zsh reads the latter as character 12 of $nl.)
   if [[ -z $action ]]; then
-    [[ $out == *$nl[12]' '?[^.]' '* ]] && marks+='✗'
+    [[ $out == *${nl}[12]' '?[^.]' '* ]] && marks+='✗'
     [[ $out == *$nl'? '* ]] && marks+='?'
-    [[ $out == *$nl[12]' '[^.]?' '* ]] && marks+='+'
+    [[ $out == *${nl}[12]' '[^.]?' '* ]] && marks+='+'
   fi
 
   branch=${branch//\%/%%}                 # a literal % in a branch name
