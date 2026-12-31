@@ -5,7 +5,7 @@ Cross-platform zsh environment for macOS, Linux, and WSL.
 ## Quick Start
 
 ```bash
-git clone https://github.com/RyanL1997/.vim.git ~/.dotfiles
+git clone https://github.com/RyanL1997/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ./install.sh
 exec zsh
