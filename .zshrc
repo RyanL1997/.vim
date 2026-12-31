@@ -66,7 +66,9 @@ autoload -Uz compinit
 # otherwise it stays "stale" forever and we're back to rebuilding every shell.
 () {
   setopt local_options extended_glob
-  local dump=${ZDOTDIR:-$HOME}/.zcompdump   # compinit's own default path
+  # Not the default ~/.zcompdump: Ubuntu's /etc/zsh/zshrc writes that one first,
+  # without our extra completions, and it would look up to date here.
+  local dump=${ZDOTDIR:-$HOME}/.zcompdump-dotfiles
   local f stale=
   [[ -n $dump(#qN.mh+24) ]] && stale=1
   for f in ~/.zshrc $fpath; do [[ $f -nt $dump ]] && stale=1 && break; done

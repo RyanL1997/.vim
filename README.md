@@ -32,6 +32,7 @@ exec zsh
 ├── ghostty/config              # Ghostty terminal settings
 ├── ghostty/themes/ljl-dark     # Ghostty color theme
 ├── zellij/config.kdl           # zellij keybindings & settings
+├── test.sh                     # Tests (details in tests/)
 ├── platform/
 │   ├── common/setup.sh         # Zinit, nvm, pyenv, symlinks
 │   ├── mac/
@@ -58,6 +59,14 @@ exec zsh
 **Terminal theme** — edit the colors in `ghostty/themes/ljl-dark`, or pick another theme in `ghostty/config`. Run `ghostty +list-themes` to browse. Reload with Cmd+Shift+,.
 
 **Adding tools** — macOS: add to `platform/mac/Brewfile`. Linux: add to `platform/linux/packages.txt`.
+
+## Testing
+
+```bash
+./test.sh
+```
+
+Checks the scripts, the git prompt and a real interactive shell, in a throwaway home directory. GitHub Actions runs it on every push to `main`, on macOS and on Ubuntu after a full `./install.sh`.
 
 ## Post-Install
 

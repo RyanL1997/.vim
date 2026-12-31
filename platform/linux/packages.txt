@@ -8,6 +8,9 @@ jq
 htop
 tmux
 unzip
+# Used by test.sh
+python3
+shellcheck
 # autossh: EPEL on yum distros; skipped if the repo lacks it
 autossh
 # Available on most modern distros; fallbacks exist in install.sh for AL2

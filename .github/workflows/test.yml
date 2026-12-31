@@ -1,0 +1,51 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The closest thing to a fresh WSL machine: full install, then the tests
+  ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        run: ./install.sh
+      - name: Check what was installed
+        run: |
+          ok=0
+          for tool in zsh nvim fzf rg btop zellij zoxide delta fd bat yazi autossh; do
+            if command -v "$tool"; then :; else echo "::error::$tool was not installed"; ok=1; fi
+          done
+          for link in ~/.zshrc ~/.tmux.conf ~/.config/zellij/config.kdl ~/.config/ghostty/config; do
+            if [[ -L $link && -e $link ]]; then echo "$link -> $(readlink "$link")"; else echo "::error::$link is not linked"; ok=1; fi
+          done
+          exit "$ok"
+      - name: Test
+        run: ./test.sh
+
+  # Only the tools the tests touch: the full Brewfile includes large GUI apps
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install tools
+        run: brew install autossh bat fd fzf git-delta neovim shellcheck zoxide
+      - name: Test
+        run: ./test.sh

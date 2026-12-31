@@ -71,13 +71,13 @@ if ! command -v nvim &>/dev/null; then
   echo "==> Installing neovim ($ARCH_RAW) from GitHub release..."
   TARBALL="nvim-linux-${NVIM_ARCH}.tar.gz"
   TMPDIR_NV="$(mktemp -d)"
-  pushd "$TMPDIR_NV" >/dev/null
+  pushd "$TMPDIR_NV" >/dev/null || exit 1
   if curl -fLO "https://github.com/neovim/neovim/releases/latest/download/${TARBALL}"; then
     sudo tar xzf "$TARBALL" -C /usr/local --strip-components=1 && echo "    [ok] nvim installed"
   else
     echo "    [warn] neovim release download failed — skipping"
   fi
-  popd >/dev/null
+  popd >/dev/null || exit 1
   rm -rf "$TMPDIR_NV"
 fi
 
@@ -88,14 +88,14 @@ if ! command -v btop &>/dev/null; then
   echo "==> Installing btop ($ARCH_RAW) from GitHub release..."
   TARBALL="btop-${BTOP_ARCH}.tar.gz"
   TMPDIR_BT="$(mktemp -d)"
-  pushd "$TMPDIR_BT" >/dev/null
+  pushd "$TMPDIR_BT" >/dev/null || exit 1
   if curl -fLO "https://github.com/aristocratos/btop/releases/latest/download/${TARBALL}"; then
     tar xzf "$TARBALL"
     sudo cp btop/bin/btop /usr/local/bin/ && echo "    [ok] btop installed"
   else
     echo "    [warn] btop release download failed — skipping"
   fi
-  popd >/dev/null
+  popd >/dev/null || exit 1
   rm -rf "$TMPDIR_BT"
 fi
 
@@ -107,14 +107,14 @@ if ! command -v zellij &>/dev/null; then
   echo "==> Installing zellij ($ARCH_RAW) from GitHub release..."
   TARBALL="zellij-${ZELLIJ_ARCH}.tar.gz"
   TMPDIR_ZJ="$(mktemp -d)"
-  pushd "$TMPDIR_ZJ" >/dev/null
+  pushd "$TMPDIR_ZJ" >/dev/null || exit 1
   if curl -fLO "https://github.com/zellij-org/zellij/releases/latest/download/${TARBALL}"; then
     tar xzf "$TARBALL"
     sudo cp zellij /usr/local/bin/ && echo "    [ok] zellij installed"
   else
     echo "    [warn] zellij release download failed — skipping"
   fi
-  popd >/dev/null
+  popd >/dev/null || exit 1
   rm -rf "$TMPDIR_ZJ"
 fi
 
