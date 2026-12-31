@@ -87,7 +87,8 @@ zstyle ':completion:*:warnings'     format '%F{red}no matches for: %d%f'
 # Prompt: hand-rolled (robbyrussell-inspired, pure zsh, no external deps)
 # Docs: https://zsh.sourceforge.io/Doc/Release/Prompt-Expansion.html
 # -----------------------------------------------------------------------------
-# Sets _prompt_git to " git:(branch)" plus ✗ unstaged, ? untracked, + staged.
+# Sets _prompt_git to " git:(branch)" plus ✗ unstaged, ? untracked, + staged,
+# and ⇡n/⇣n commits ahead of/behind the upstream (as of the last fetch).
 # One `git status` call; vcs_info made 9+ per prompt (~200ms on macOS).
 _prompt_git=
 _update_prompt_git() {
@@ -104,7 +105,7 @@ _update_prompt_git() {
     [[ $gitdir == /* ]] || gitdir=$dir/$gitdir
   fi
 
-  local out nl=$'\n' branch action marks
+  local out nl=$'\n' branch action marks ab sync
   out=$nl$(git --no-optional-locks status --porcelain=v2 --branch --ignore-submodules=dirty 2>/dev/null)$nl
   [[ $out == *"$nl# branch.head "* ]] || return
   branch=${${out#*"$nl# branch.head "}%%$nl*}
@@ -136,8 +137,15 @@ _update_prompt_git() {
     [[ $out == *${nl}[12]' '[^.]?' '* ]] && marks+='+'
   fi
 
+  # "# branch.ab +2 -1": 2 ahead, 1 behind. Absent without an upstream.
+  if [[ $out == *"$nl# branch.ab "* ]]; then
+    ab=${${out#*"$nl# branch.ab "}%%$nl*}
+    [[ $ab == '+0 '* ]] || sync+="⇡${${ab%% *}#+}"
+    [[ $ab == *' -0' ]] || sync+="⇣${ab##*-}"
+  fi
+
   branch=${branch//\%/%%}                 # a literal % in a branch name
-  _prompt_git=" %F{12}git:(%F{9}$branch${action:+|$action}%F{12})%F{11}$marks%f"
+  _prompt_git=" %F{12}git:(%F{9}$branch${action:+|$action}%F{12})%F{11}$marks${sync:+ %F{13\}$sync}%f"
 }
 
 # Show how long a command took, if 5s or more

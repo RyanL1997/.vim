@@ -14,7 +14,7 @@ exec zsh
 ## What's Included
 
 - **zsh** with [zinit](https://github.com/zdharma-continuum/zinit) — syntax highlighting, autosuggestions, completions, omz git aliases
-- **Prompt** — hand-rolled single-line (`➜ dir git:(branch) ✗`), no external theme; adds the hostname over SSH and the duration of commands that take 5s or more
+- **Prompt** — hand-rolled single-line (`➜ dir git:(branch) ✗`), no external theme; adds commits ahead/behind the remote (`⇡2⇣1`), the hostname over SSH and the duration of commands that take 5s or more
 - **Version managers** — [nvm](https://github.com/nvm-sh/nvm) (lazy-loaded), [pyenv](https://github.com/pyenv/pyenv), [mise](https://github.com/jdx/mise)
 - **CLI tools** — fzf, ripgrep, jq, neovim, btop, htop, yazi, zellij, gh, zoxide, delta, fd, bat
 - **Terminal** — [Ghostty](https://ghostty.org/) config (custom `ljl-dark` theme based on Abernathy, solid block cursor)

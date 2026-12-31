@@ -3,6 +3,11 @@
 # Browse alternatives with `ghostty +list-themes`.
 theme = ljl-dark
 
+# Space between the text and the window edge; balance spreads leftover pixels
+window-padding-x = 8
+window-padding-y = 8
+window-padding-balance = true
+
 # Cursor shape
 cursor-style = block
 cursor-style-blink = true
