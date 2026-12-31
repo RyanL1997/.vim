@@ -73,7 +73,8 @@ autoload -Uz compinit
   [[ -n $dump(#qN.mh+24) ]] && stale=1
   for f in ~/.zshrc $fpath; do [[ $f -nt $dump ]] && stale=1 && break; done
   if [[ -n $stale ]]; then
-    compinit -d $dump && touch $dump
+    # -i: skip directories others can write to, instead of stopping to ask
+    compinit -i -d $dump && touch $dump
   else
     compinit -C -d $dump
   fi

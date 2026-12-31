@@ -24,6 +24,10 @@ jobs:
           persist-credentials: false
       - name: Install
         run: ./install.sh
+      # Runner images make /usr/share world-writable, which real machines don't;
+      # zsh then distrusts its own completions and stops to ask at startup
+      - name: Undo runner-only permissions
+        run: sudo chmod -R go-w /usr/share/zsh
       - name: Check what was installed
         run: |
           ok=0
