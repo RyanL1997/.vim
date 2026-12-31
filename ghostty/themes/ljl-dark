@@ -1,0 +1,29 @@
+# ljl-dark — my own theme, based on Ghostty's built-in Abernathy.
+# After editing, reload Ghostty with Cmd+Shift+,
+#
+# Palette: 0 black  1 red  2 green  3 yellow  4 blue  5 magenta  6 cyan  7 white
+#          8-15 are the bright versions, which the zsh prompt uses.
+# 8 is brighter than Abernathy's #404040, which made zsh autosuggestions
+# nearly invisible on this background.
+palette = 0=#000000
+palette = 1=#cd0000
+palette = 2=#00cd00
+palette = 3=#cdcd00
+palette = 4=#1093f5
+palette = 5=#cd00cd
+palette = 6=#00cdcd
+palette = 7=#faebd7
+palette = 8=#808080
+palette = 9=#ff0000
+palette = 10=#00ff00
+palette = 11=#ffff00
+palette = 12=#11b5f6
+palette = 13=#ff00ff
+palette = 14=#00ffff
+palette = 15=#ffffff
+background = #111416
+foreground = #eeeeec
+cursor-color = #bbbbbb
+cursor-text = #ffffff
+selection-background = #eeeeec
+selection-foreground = #333333

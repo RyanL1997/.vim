@@ -1,12 +1,9 @@
 # Default theme — tracked here so new machines pick it up automatically.
+# Colors, including the cursor's, live in themes/ljl-dark (next to this file).
 # Browse alternatives with `ghostty +list-themes`.
-theme = Citruszest
+theme = ljl-dark
 
-# Cursor — must come after `theme`, which sets a dim #666666 that's hard to
-# spot. Matched to Citruszest's foreground so the cursor never outshines the
-# text; the old iTerm2 #d0d0d0 was tuned for a pure black background.
-cursor-color = #bfbfbf
-cursor-text = #ffffff
+# Cursor shape
 cursor-style = block
 cursor-style-blink = true
 

@@ -37,6 +37,10 @@ if [[ -f "$REPO_DIR/ghostty/config" ]]; then
   echo "==> Symlinking ghostty config..."
   mkdir -p ~/.config/ghostty
   ln -sf "$REPO_DIR/ghostty/config" ~/.config/ghostty/config
+  mkdir -p ~/.config/ghostty/themes
+  for theme in "$REPO_DIR"/ghostty/themes/*; do
+    ln -sf "$theme" ~/.config/ghostty/themes/
+  done
 fi
 
 # Symlink zellij config (both platforms; back up a hand-edited one first)

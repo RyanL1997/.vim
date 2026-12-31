@@ -17,7 +17,7 @@ exec zsh
 - **Prompt** — hand-rolled single-line (`➜ dir git:(branch) ✗`), no external theme; adds the hostname over SSH and the duration of commands that take 5s or more
 - **Version managers** — [nvm](https://github.com/nvm-sh/nvm) (lazy-loaded), [pyenv](https://github.com/pyenv/pyenv), [mise](https://github.com/jdx/mise)
 - **CLI tools** — fzf, ripgrep, jq, neovim, btop, htop, yazi, zellij, gh, zoxide, delta, fd, bat
-- **Terminal** — [Ghostty](https://ghostty.org/) config (Citruszest theme, solid block cursor)
+- **Terminal** — [Ghostty](https://ghostty.org/) config (custom `ljl-dark` theme based on Abernathy, solid block cursor)
 - **zellij** — config (`zellij/config.kdl`, symlinked on both platforms); on Linux it's installed from GitHub releases, so cloud dev boxes get it too
 - **tmux** — starter config for Linux cloud dev sessions (`.tmux.conf`, symlinked on Linux only)
 - **IntelliJ IDEA** — portable IDE settings backup/restore (`intellij/`, secrets excluded)
@@ -30,6 +30,7 @@ exec zsh
 ├── .zshrc                      # Cross-platform zsh config
 ├── .tmux.conf                  # tmux config (Linux only)
 ├── ghostty/config              # Ghostty terminal settings
+├── ghostty/themes/ljl-dark     # Ghostty color theme
 ├── zellij/config.kdl           # zellij keybindings & settings
 ├── platform/
 │   ├── common/setup.sh         # Zinit, nvm, pyenv, symlinks
@@ -54,7 +55,7 @@ exec zsh
 
 **Prompt** — edit the `PROMPT=` line in `.zshrc`. Colors use bright ANSI codes (9-14). Reference: [zsh prompt expansion](https://zsh.sourceforge.io/Doc/Release/Prompt-Expansion.html).
 
-**Terminal theme** — edit `ghostty/config`. Run `ghostty +list-themes` to browse.
+**Terminal theme** — edit the colors in `ghostty/themes/ljl-dark`, or pick another theme in `ghostty/config`. Run `ghostty +list-themes` to browse. Reload with Cmd+Shift+,.
 
 **Adding tools** — macOS: add to `platform/mac/Brewfile`. Linux: add to `platform/linux/packages.txt`.
 
