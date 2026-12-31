@@ -50,13 +50,13 @@ else
   git clone -q --depth 1 https://github.com/zdharma-continuum/zinit.git \
     "$TEST_HOME/.local/share/zinit/zinit.git"
 fi
-# Let zinit download the plugins first; retry, since downloads can fail
-for try in 1 2 3; do
-  HOME="$TEST_HOME" zsh -ic exit </dev/null >"$TMP/setup.log" 2>&1
-  [[ -d "$TEST_HOME/.local/share/zinit/snippets/OMZP::git" ]] && break
-  echo "  note  plugin download incomplete (try $try):"
-  tail -n 5 "$TMP/setup.log" | sed 's/^/          /'
-done
+# Let zinit download the plugins first. CI has no TERM, and without one zinit
+# stops after each plugin.
+HOME="$TEST_HOME" TERM=xterm-256color zsh -ic exit </dev/null >"$TMP/setup.log" 2>&1
+if [[ ! -d "$TEST_HOME/.local/share/zinit/snippets/OMZP::git" ]]; then
+  echo "  FAIL  plugin download:"; tail -n 20 "$TMP/setup.log" | sed 's/^/          /'
+  failed=1
+fi
 python3 "$REPO_DIR/tests/interactive.py" "$TEST_HOME" || failed=1
 
 echo
